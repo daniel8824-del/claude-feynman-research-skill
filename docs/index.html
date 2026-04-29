@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Claude Feynman Research Skill — Daniel</title>
+  <meta name="description" content="Feynman CLI 설치, ChatGPT/Codex OAuth 연결, Claude Code용 Feynman Research Skill 패키지." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f5f0e8;
+      --ink: #0a0a0a;
+      --rule: #0a0a0a;
+      --accent: #d63838;
+      --hi: #ffeb00;
+      --muted: #555;
+      --paper: #fffaf0;
+      --soft: #ffd9c2;
+    }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard Variable', Pretendard, 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+    code, kbd, pre, .mono { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace; }
+    header.masthead {
+      border-bottom: 4px solid var(--rule);
+      padding: 12px 24px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      background: var(--paper);
+      gap: 16px;
+    }
+    .brand { font-family: 'Silkscreen', monospace; font-weight: 700; font-size: 21px; letter-spacing: 0.05em; }
+    .nav { font-size: 12px; text-transform: uppercase; letter-spacing: 0.13em; }
+    .nav a { color: var(--ink); text-decoration: none; margin-left: 16px; border-bottom: 2px solid transparent; }
+    .nav a:hover { border-bottom-color: var(--accent); }
+    main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+    .hero {
+      border: 4px solid var(--rule);
+      padding: 32px;
+      background: var(--paper);
+      margin-bottom: 32px;
+    }
+    .hero h1 {
+      font-family: 'Silkscreen', monospace;
+      font-size: clamp(34px, 6vw, 64px);
+      line-height: 1;
+      margin: 0 0 16px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .lede { font-size: 17px; max-width: 760px; margin: 0 0 12px; }
+    .meta { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.18em; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 2px solid var(--rule);
+      background: var(--hi);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h2.section {
+      font-family: 'Silkscreen', monospace;
+      font-size: 22px;
+      margin: 48px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 3px solid var(--rule);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    h3 { font-size: 16px; margin: 28px 0 8px; }
+    a { color: var(--accent); }
+    a:hover { background: var(--hi); color: var(--ink); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .card { border: 3px solid var(--rule); padding: 16px; background: var(--paper); }
+    .card h3, .card h4 { margin-top: 0; }
+    .card h4 { margin-bottom: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; }
+    .card p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+    .note { border: 3px solid var(--rule); background: var(--soft); padding: 14px 16px; margin: 16px 0; }
+    .pill { display: inline-block; padding: 2px 8px; border: 1.5px solid var(--rule); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; background: var(--bg); }
+    .pill.hot { background: var(--hi); }
+    pre {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 12px;
+      overflow-x: auto;
+      border: 3px solid var(--rule);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    code, kbd { background: var(--ink); color: var(--bg); padding: 1px 4px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; background: var(--paper); border: 3px solid var(--rule); margin: 16px 0; font-size: 13px; }
+    th, td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--ink); color: var(--bg); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
+    footer.foot {
+      border-top: 4px solid var(--rule);
+      margin-top: 64px;
+      padding: 16px 24px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      header.masthead { flex-direction: column; align-items: flex-start; }
+      .nav a { margin: 0 12px 0 0; }
+      .hero { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">FEYNMAN_RESEARCH_SKILL</div>
+    <nav class="nav">
+      <a href="#cli">CLI</a>
+      <a href="#oauth">OAuth</a>
+      <a href="#skill">Skill</a>
+      <a href="#agents">Agents</a>
+      <a href="#handoff">Handoff</a>
+      <a href="https://github.com/daniel8824-del/claude-feynman-research-skill">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">Feynman CLI + Claude Code Skill</span>
+      <h1>Research.<br/>Citations.<br/>No Fake Sources.</h1>
+      <p class="lede">공식 Feynman CLI 설치와 ChatGPT/Codex OAuth 연결을 한 번에 정리하고, Claude Code에서 쓰는 Daniel의 Feynman Research Skill 패키지까지 묶은 공개용 카탈로그.</p>
+      <p class="meta">Source-grounded research · 14 refs · 4 custom agents · optional vault handoff</p>
+    </section>
+
+    <section id="cli">
+      <h2 class="section">1. Feynman CLI Install</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>macOS / Linux</h3>
+          <pre>curl -fsSL https://feynman.is/install | bash</pre>
+        </div>
+        <div class="card">
+          <h3>Windows PowerShell</h3>
+          <pre>irm https://feynman.is/install.ps1 | iex</pre>
+        </div>
+        <div class="card">
+          <h3>Node/npm Alternative</h3>
+          <pre>npm install -g @companion-ai/feynman</pre>
+          <p>Node <code>&gt;=20.19.0 &lt;25</code> 필요. 공식 README의 기본 경로는 standalone installer.</p>
+        </div>
+      </div>
+      <h3>Check</h3>
+      <pre>feynman --version
+feynman setup
+feynman doctor
+feynman status</pre>
+    </section>
+
+    <section id="oauth">
+      <h2 class="section">2. ChatGPT / Codex OAuth</h2>
+      <p>API key가 아니라 ChatGPT/Codex 구독 OAuth를 쓰려면 provider가 <code>openai-codex</code>여야 합니다.</p>
+      <pre>feynman model login openai-codex
+feynman model set openai-codex/gpt-5.4
+feynman model list
+feynman status</pre>
+      <div class="note">
+        <strong>Redirect URL 입력:</strong> 브라우저 콜백 자동 수신이 안 되면 <code>Paste redirect URL or auth code</code> 칸에 <code>http://localhost:1455/auth/callback?code=...&amp;state=...</code> 전체 URL을 넣는 게 가장 안전합니다.
+      </div>
+      <div class="note">
+        <strong>GPT-5.5:</strong> Feynman CLI 0.2.40 기준 current/recommended는 <code>openai-codex/gpt-5.4</code>. Upstream Pi 0.70.6에는 <code>gpt-5.5</code> 카탈로그가 들어왔으므로 Feynman 새 릴리스가 노출하면 교체 가능합니다.
+      </div>
+    </section>
+
+    <section id="skill">
+      <h2 class="section">3. Claude Code Skill Package</h2>
+      <p>Feynman의 research-first 원칙을 Claude Code 스킬로 포팅한 패키지입니다. 짧은 작업은 Claude Code 안에서 실행하고, 긴 deep research는 Pi CLI로 넘긴 뒤 산출물을 다시 가져옵니다.</p>
+      <pre>mkdir -p ~/.claude/skills ~/.claude/agents
+cp -R skills/feynman ~/.claude/skills/
+cp agents/feynman-*.md ~/.claude/agents/</pre>
+      <table>
+        <thead><tr><th>Workflow</th><th>Command</th><th>Feynman CLI 대응</th></tr></thead>
+        <tbody>
+          <tr><td>Literature review</td><td><code>/feynman literature-review &lt;topic&gt;</code></td><td><code>feynman lit</code></td></tr>
+          <tr><td>Deep research</td><td><code>/feynman deep-research &lt;topic&gt;</code></td><td><code>feynman deepresearch</code></td></tr>
+          <tr><td>Paper draft</td><td><code>/feynman paper-writing &lt;topic&gt;</code></td><td><code>feynman draft</code></td></tr>
+          <tr><td>Peer review</td><td><code>/feynman peer-review &lt;artifact&gt;</code></td><td><code>feynman review</code></td></tr>
+          <tr><td>CLI handoff</td><td><code>/feynman cli-handoff &lt;subcmd&gt;</code></td><td>Pi subprocess + vault copy</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="agents">
+      <h2 class="section">4. Four-Agent Pipeline</h2>
+      <div class="grid">
+        <div class="card">
+          <h4>feynman-researcher</h4>
+          <p>논문, 웹, repo, docs에서 URL-grounded evidence 수집.</p>
+          <span class="pill hot">Evidence</span>
+        </div>
+        <div class="card">
+          <h4>feynman-writer</h4>
+          <p>research notes를 초안으로 변환. citation은 붙이지 않음.</p>
+          <span class="pill">Draft</span>
+        </div>
+        <div class="card">
+          <h4>feynman-verifier</h4>
+          <p>inline citation, URL verification, Sources, provenance audit.</p>
+          <span class="pill hot">Gate</span>
+        </div>
+        <div class="card">
+          <h4>feynman-reviewer</h4>
+          <p>FATAL / MAJOR / MINOR 관점의 skeptical peer review.</p>
+          <span class="pill">Review</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="handoff">
+      <h2 class="section">5. Optional Vault Handoff</h2>
+      <p><code>feynman-to-vault.sh</code>는 Feynman CLI 산출물과 figures를 로컬 vault 폴더로 복사하고 이미지 링크를 재기입합니다.</p>
+      <pre>export FEYNMAN_VAULT_DIR="/path/to/your/vault/10_Raw/07_Scholar"
+~/.claude/skills/feynman/bin/feynman-to-vault.sh &lt;md_path&gt; &lt;slug&gt;</pre>
+      <div class="note">스크립트는 기계적 복사만 담당합니다. Claude가 이후 frontmatter, callout, provenance sidecar를 붙이는 구조입니다.</div>
+    </section>
+
+    <section>
+      <h2 class="section">Integrity Rules</h2>
+      <div class="grid">
+        <div class="card"><h4>URL or it didn't happen</h4><p>직접 접근 가능한 URL 없이는 근거로 채택하지 않습니다.</p></div>
+        <div class="card"><h4>Never fabricate sources</h4><p>존재 미확인 논문, repo, 도구, benchmark를 만들지 않습니다.</p></div>
+        <div class="card"><h4>No fake certainty</h4><p>검증하지 않은 것을 verified/confirmed/reproduced라고 쓰지 않습니다.</p></div>
+        <div class="card"><h4>Result provenance</h4><p>수치, 표, 그림, benchmark는 source 또는 artifact path와 매핑합니다.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>MIT · Daniel · Feynman upstream is MIT</span>
+    <span><a href="https://github.com/daniel8824-del/claude-feynman-research-skill">github.com/daniel8824-del/claude-feynman-research-skill</a></span>
+  </footer>
+</body>
+</html>

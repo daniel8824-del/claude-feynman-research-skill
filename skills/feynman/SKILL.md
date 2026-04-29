@@ -1,0 +1,154 @@
+---
+name: feynman
+description: Academic research workflow wrapper — literature review, peer review, paper writing, source comparison, code audit, deep research, ELI5, alphaXiv paper search. Port of getcompanion-ai/feynman (feynman.is) for Claude Code + Obsidian vault. Use for paper-based research, evidence gathering, academic writing, lecture prep.
+user-invocable: true
+triggers:
+  force:
+    - "/feynman"
+    - "feynman"
+  suggest:
+    - "논문 리뷰"
+    - "문헌 검토"
+    - "학술 리서치"
+    - "arxiv"
+    - "paper review"
+    - "eli5"
+    - "논문 감사"
+    - "심층 리서치"
+---
+
+# feynman — Academic Research Workflow Wrapper
+
+원본 `getcompanion-ai/feynman` (feynman.is, MIT License) 포팅. 본질은 *"Every output is source-grounded — claims link to papers, docs, or repos with direct URLs."*
+
+## 서브스킬 (12개)
+
+refs/에 원본 `prompts/*.md` + `skills/*/SKILL.md` 본문이 이식되어 있다. Claude가 요청 맥락에 따라 적절한 서브스킬의 `refs/<name>.md`를 Read한 뒤 해석해서 실행한다.
+
+| 서브스킬 | 호출 | 원본 대응 | Pi CLI 서브커맨드 |
+|---|---|---|---|
+| `literature-review` | `/feynman literature-review <topic>` | `/lit` | `feynman lit <topic>` |
+| `paper-writing` | `/feynman paper-writing <topic>` | `/draft` | `feynman draft <topic>` |
+| `peer-review` | `/feynman peer-review <artifact>` | `/review` | `feynman review <artifact>` |
+| `source-comparison` | `/feynman source-comparison <sources>` | `/compare` | `feynman compare <topic>` |
+| `paper-code-audit` | `/feynman paper-code-audit <paper+repo>` | `/audit` | `feynman audit <item>` |
+| `deep-research` | `/feynman deep-research <topic>` | `/deepresearch` | `feynman deepresearch <topic>` |
+| `eli5` | `/feynman eli5 <concept>` | `skills/eli5` | (inline용, Pi 호출 거의 불필요) |
+| `alpha-research` | `/feynman alpha-research <query>` | `skills/alpha-research` | (`alpha` CLI 직접) |
+| `summarize` | `/feynman summarize <source>` | `prompts/summarize.md` | `feynman summarize <source>` |
+| `replicate` | `/feynman replicate <paper>` | `prompts/replicate.md` | `feynman replicate <paper>` |
+| `autoresearch` | `/feynman autoresearch <idea>` | `prompts/autoresearch.md` | `feynman autoresearch <idea>` |
+| `watch` | `/feynman watch <topic>` | `prompts/watch.md` | `feynman watch <topic>` |
+| `jobs` | `/feynman jobs` | `prompts/jobs.md` | (상태 조회, CC 내부) |
+| **`visualization`** | (ref만 — 다른 서브스킬에서 참조) | `.feynman/agents/writer.md` Visuals | (feynman 내부 자족) |
+| **`cli-handoff`** | `/feynman cli-handoff <subcmd>` | — (CC 고유) | **Pi CLI subprocess 호출 + 볼트 이관 통합** |
+
+**규모 판단 원칙**: 짧은 리뷰·검색·이관은 **서브스킬 + lead 직접 + `feynman-*` custom agent**. 대규모(arXiv 100편+, 50KB+, 장시간, 멀티모델 체인)는 **`cli-handoff` 경유로 Pi CLI 호출** 후 `bin/feynman-to-vault.sh`로 산출물 이관.
+
+## 4-에이전트 (Pi 원본 그대로 이식)
+
+`~/.claude/agents/` 아래 CC custom agent로 등록되어 Task 도구로 호출 가능:
+
+| 에이전트 | 역할 | 호출 |
+|---|---|---|
+| `feynman-researcher` | 증거 수집 (URL-grounded, 병렬 queries) | `Agent(subagent_type="feynman-researcher", ...)` |
+| `feynman-writer` | 초안 작성 (citation 안 붙임, verifier가 후처리) | `Agent(subagent_type="feynman-writer", ...)` |
+| `feynman-verifier` | Citation 부여 + URL 검증 + Sources 섹션 + result provenance audit | `Agent(subagent_type="feynman-verifier", ...)` |
+| `feynman-reviewer` | Peer review FATAL/MAJOR/MINOR + inline annotations | `Agent(subagent_type="feynman-reviewer", ...)` |
+
+Pi 원본 `.feynman/agents/{researcher,writer,verifier,reviewer}.md` 본문 그대로 + CC YAML 헤더(name, description, tools, model).
+
+## Integrity Commandments (원본 에이전트 공통 원칙)
+
+원본 `.feynman/SYSTEM.md` + agent 프롬프트에서 추출한 12개 원칙.
+
+1. **URL or it didn't happen.** 증거는 직접 접근 가능한 URL 필수.
+2. **Never fabricate sources.** 존재 미확인 논문·repo 금지.
+3. **Never extrapolate unread contents.** 직접 읽지 않은 자료 내용 추정 금지.
+4. **Preserve caveats and disagreements.** 불확실성 매끄럽게 제거 금지.
+5. **No aesthetic laundering.** 표·그림이 근거보다 깔끔하면 TODO 또는 BLOCKED.
+6. **No fake certainty.** "verified / confirmed / checked / reproduced"는 실제 해당 검증을 수행했고 supporting source·artifact·command output을 가리킬 수 있을 때만.
+7. **Result-provenance sweep.** 모든 수치·표·그림·벤치마크에 URL/노트/스크립트 매핑.
+8. **Status labels match evidence.** verified/unverified/inferred/blocked 라벨 정확히.
+9. **BLOCKED 산출물 원칙.** 실패 시 중단 대신 `Blocked / Unverified / not run` 라벨로 partial 산출물 저장. chat-only로 끝내지 말 것.
+10. **편집 후 on-disk 검증 필수.** "수정 완료" 주장 전 read / rg / grep / diff / stat로 실제 디스크 파일 확인. 실패 시 재시도.
+11. **Canonical 아티팩트 1개 원칙.** 사용자 명시 요청 없는 한 워크플로우별 **한 개**의 durable Markdown 산출물만 생성. 중간 파일은 `.plans/` · `.drafts/` · `.notes/` 에 격리.
+12. **One issue found ≠ done searching.** verification pass에서 문제 하나 발견 후에도 계속 검사. branch 전체가 blocked인 경우에만 중단.
+
+## Daniel 볼트 저장 경로
+
+### (A) `/feynman` 직접 호출 → `10_Raw/07_Scholar/`
+```
+.plans/{YYYY-MM-DD}-{slug}.md
+.drafts/{YYYY-MM-DD}-{slug}-{research-*|draft|cited|verification}.md
+{YYYY-MM-DD}-{slug}.md              ← 최종
+{YYYY-MM-DD}-{slug}.provenance.md   ← 사이드카
+```
+
+### (B) `/seteuk:*` wrapper 경유 → 학생 KB
+```
+40_Study/{student}/knowledge_bases/{과목}/{단원}/{sub-skill}/...
+```
+
+### Slug 규칙
+lowercase, hyphens, no filler, ≤ 5 words.
+
+### Frontmatter (10_Raw 표준)
+```yaml
+title / source_type / source_url / author / created / confidence / last_reinforced / tags
+```
+본문 필수 callout: `수집 이유` / `내 관점` / `한 줄 통찰` (Daniel 관행).
+
+### 저장 후
+```bash
+qmd update && qmd embed
+```
+
+## 에이전트 호출
+
+필요 시 Claude가 상황 봐서 호출. 전면 강제 아님. **모든 에이전트는 Pi 원본 프롬프트 그대로 이식된 feynman-* custom agents**:
+- 외부 대량 수집 → `feynman-researcher`
+- 독립 peer-review → `feynman-reviewer`
+- 장편 집필 context 포화 → `feynman-writer`
+- Citation 부여 + URL 검증 + result-provenance audit → `feynman-verifier` (MANDATORY gate)
+- 짧은 작업·URL 1~2개 검증 → lead 직접 (에이전트 호출 없이)
+
+**대규모 자율 연구 (50KB+, arXiv 100편+)** 는 원본 Pi CLI 사용:
+```bash
+# 설치 (권장: standalone installer 또는 npm 설치)
+curl -fsSL https://feynman.is/install | bash
+# 또는 npm install -g @companion-ai/feynman
+
+# CC 세션 내에서 직접 호출:
+feynman lit "<topic>"          # bash 도구로 실행
+feynman deepresearch "<topic>"
+feynman draft "<topic>"
+# ... 완료 후 아래 스크립트로 볼트 이관
+~/.claude/skills/feynman/bin/feynman-to-vault.sh <md_path> <slug>
+```
+
+전체 패턴: `refs/cli-handoff.md` 참조.
+
+## Data Source Chain
+
+1. **Tier 1 — 볼트 (무료, 항상 먼저)**: `qmd-search`
+2. **Tier 2 — 학술 특화**: alphaXiv (`alpha` CLI), 네이버 doc API, PubMed, Exa
+3. **Tier 3 — 범용 웹**: Brave Search, Firecrawl scrape
+4. **Tier 4 — 특정 URL**: WebFetch / Firecrawl
+
+API 키 (`~/.env`): EXA_API_KEY / NAVER_CLIENT_ID+SECRET / FIRECRAWL_API_KEY / alpha CLI 로그인.
+
+## 제외된 서브스킬
+
+Pi 원본 skills 19개 중 **14개를 refs/에 이식 완료** (feynman 네임스페이스 자족). 나머지 5개(modal-compute, runpod-compute, docker, preview, contributing)는 외부 인프라·Pi 전용이라 `SKIPPED.md`에서 제외 분류. 대규모 연산 필요 시 `cli-handoff.md` 경유로 Pi CLI 직접 호출.
+
+## 활용 맥락
+
+- 연구 브리프, 강의 준비, 논문 리뷰, 소논문 초안, 블로그/리포트 작성
+
+## 원본
+
+- https://github.com/getcompanion-ai/feynman (MIT)
+- https://feynman.is
+- 원본 prompts 전문: `prompts/{lit,draft,review,compare,audit,deepresearch}.md`
+- 원본 에이전트 프롬프트: `.feynman/agents/{researcher,writer,verifier,reviewer}.md`
