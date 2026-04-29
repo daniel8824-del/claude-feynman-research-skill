@@ -1,12 +1,12 @@
 # feynman 스킬 이식/제외 매핑
 
-원본 `getcompanion-ai/feynman` (feynman.is, MIT) 저장소에는 `skills/` 아래 19개 스킬 + `prompts/` 아래 12개 슬래시 커맨드가 있다. 본 문서는 각 자산의 CC 이식 상태를 관리한다.
+원본 `getcompanion-ai/feynman` (feynman.is, MIT) 저장소에는 `skills/` 아래 19개 스킬 + `prompts/` 아래 12개 슬래시 커맨드가 있다. 본 문서는 각 자산의 agent kit 이식 상태를 관리한다.
 
 **설계 원칙 (2026-04-23 확정)**: OMC 의존성 최소화 + Pi 시스템 자산을 최대한 그대로 활용. feynman 네임스페이스는 자기완결적으로 동작.
 
 ---
 
-## ✅ 이식 완료 (14개 서브스킬 + 4개 에이전트 + 1개 공유 ref + 1개 스크립트)
+## ✅ 이식 완료 (15개 workflow refs + 4개 에이전트 + 1개 스크립트)
 
 ### Research workflows (11개)
 
@@ -28,14 +28,14 @@
 
 | Pi 원본 | 우리 ref | 구현 |
 |---|---|---|
-| `prompts/watch.md` + `skills/watch/` | `refs/watch.md` | CC `/schedule` 또는 cron (CC 네이티브) / `feynman watch` 경로 동시 지원 |
-| `prompts/jobs.md` | `refs/jobs.md` | CC TaskList + 쉘 `pgrep`·`/tmp/claude-*/tasks/` (CC 내장) |
+| `prompts/watch.md` + `skills/watch/` | `refs/watch.md` | agent scheduler 또는 cron / `feynman watch` 경로 동시 지원 |
+| `prompts/jobs.md` | `refs/jobs.md` | agent task list + 쉘 `pgrep`·runtime task artifacts |
 
-### CC 고유 신규 (1개)
+### Adapter 고유 신규 (1개)
 
 | 우리 ref | 역할 |
 |---|---|
-| `refs/cli-handoff.md` | Pi CLI subprocess 호출 + 산출물 볼트 이관 통합 패턴 (CC가 Pi CLI를 필요시 불러 쓰기) |
+| `refs/cli-handoff.md` | Pi CLI subprocess 호출 + 산출물 볼트 이관 통합 패턴 (현재 agent가 Pi CLI를 필요시 불러 쓰기) |
 
 ### 공유 컴포넌트 (1개)
 
@@ -45,13 +45,13 @@
 
 ### Custom agents (4개)
 
-`~/.claude/agents/feynman-{researcher,writer,verifier,reviewer}.md` — Pi `.feynman/agents/*.md` 본문 그대로 + CC YAML 헤더(`name`, `description`, `tools`, `model`).
+`~/.claude/agents/feynman-{researcher,writer,verifier,reviewer}.md` — Pi `.feynman/agents/*.md` 본문 그대로 + Claude Code YAML 헤더(`name`, `description`, `tools`, `model`).
 
 ### 운영 스크립트 (1개)
 
 | 파일 | 역할 |
 |---|---|
-| `bin/feynman-to-vault.sh` | Pi CLI 산출물 → Obsidian 볼트 `10_Raw/07_Scholar/` 이관. figure 리네임 + 이미지 링크 재기입 + qmd update (30줄) |
+| `bin/feynman-to-vault.sh` | Pi CLI 산출물 → 선택한 vault/output root 이관. figure 리네임 + 이미지 링크 재기입 + optional qmd update |
 
 ---
 
@@ -69,8 +69,8 @@
 
 | 자산 | 이유 |
 |---|---|
-| `prompts/log.md` | 짧은 세션 로그 프롬프트 — CC `/session-handoff` 스킬이 더 성숙. Daniel 관행 `30_Claude/01_Sessions/` 사용 |
-| `extensions/research-tools.ts` | Pi `ExtensionAPI` 타입 의존 — Pi runtime 바인딩, CC 이식 불가 |
+| `prompts/log.md` | 짧은 세션 로그 프롬프트 — 각 agent의 session handoff 기능으로 대체. Daniel vault profile은 `30_Claude/01_Sessions/` 사용 |
+| `extensions/research-tools.ts` | Pi `ExtensionAPI` 타입 의존 — Pi runtime 바인딩, 이 kit 직접 이식 대상 아님 |
 | `metadata/commands.mjs` | Pi CLI 자체 명령 메타데이터 — Pi 전용 |
 | `.feynman/runtime-workspace.tgz` | Pi 런타임 부트스트랩 tarball — CC 무관 |
 | `.feynman/themes/*` | Pi UI 테마 — CC 무관 |
@@ -78,31 +78,31 @@
 
 ### Pi 서브스킬 중 대응 있는 것
 
-`skills/autoresearch/` / `skills/watch/` / `skills/session-log/` / `skills/session-search/` / `skills/jobs/` 는 모두 해당 `prompts/*.md` 이식으로 커버되거나(autoresearch, watch, jobs) Daniel 볼트 관행으로 대체됨(session-log → 30_Claude/01_Sessions/, session-search → qmd-search).
+`skills/autoresearch/` / `skills/watch/` / `skills/session-log/` / `skills/session-search/` / `skills/jobs/` 는 모두 해당 `prompts/*.md` 이식으로 커버되거나(autoresearch, watch, jobs) Daniel vault profile로 대체됨(session-log → 30_Claude/01_Sessions/, session-search → qmd-search).
 
 ---
 
 ## 📊 이식 전후 커버리지
 
-| 항목 | 원본 feynman (풀 설치) | CC 이식본 |
+| 항목 | 원본 feynman (풀 설치) | Agent kit |
 |---|---|---|
-| 연구 워크플로우 | 12개 prompts | **14개 서브스킬 refs/** (prompts 12개 중 11개 이식 + CC 고유 2개: cli-handoff, visualization) |
-| 4개 에이전트 | Pi subagent (Pi runtime 전용) | **CC custom agents 4개** (Pi 원본 프롬프트 그대로, `~/.claude/agents/feynman-*`) |
-| 시각화 원칙 | `.feynman/agents/writer.md` Visuals | `refs/visualization.md` (Pi 원칙 + CC 실행 경로 self-contained) |
+| 연구 워크플로우 | 12개 prompts | **15개 workflow refs/** (prompts/skills 통합 + adapter 고유 `cli-handoff` + shared `visualization`) |
+| 4개 에이전트 | Pi subagent (Pi runtime 전용) | **Claude Code custom agents 4개** (Pi 원본 프롬프트 그대로, `~/.claude/agents/feynman-*`) |
+| 시각화 원칙 | `.feynman/agents/writer.md` Visuals | `refs/visualization.md` (Pi 원칙 + agent 실행 경로 self-contained) |
 | OMC 의존 | — | **0%** — `feynman-*` custom agents로 완전 자족 |
-| Pi runtime 의존 | 100% | 0% (CC + feynman-* agents 완결) |
+| Pi runtime 의존 | 100% | 0% (agent refs + optional feynman-* agents 완결) |
 | Pi CLI 호출 지원 | 네이티브 | **`cli-handoff.md` 경유 — 필요 시에만** |
-| Provenance 사이드카 | `outputs/<slug>.provenance.md` | `10_Raw/07_Scholar/{date}-{slug}.provenance.md` (MANDATORY) |
-| 산출물 경로 | `outputs/` / `papers/` / `notes/` | `10_Raw/07_Scholar/` (Daniel 볼트) + `40_Study/.../` (seteuk wrapper 경유) |
-| 3대 callout 필수 | ✗ (원본 없음) | ✓ Daniel 관행 (수집 이유 / 내 관점 / 한 줄 통찰) |
+| Provenance 사이드카 | `outputs/<slug>.provenance.md` | 사용자 output root의 sidecar. Daniel profile은 `10_Raw/07_Scholar/{date}-{slug}.provenance.md` |
+| 산출물 경로 | `outputs/` / `papers/` / `notes/` | 기본은 사용자 지정 output root. Daniel profile은 `10_Raw/07_Scholar/` + `40_Study/.../` |
+| 3대 callout 필수 | ✗ (원본 없음) | Daniel profile에서만 적용 (수집 이유 / 내 관점 / 한 줄 통찰) |
 
-**결론**: 연구·강의·블로그·세특 활용 맥락에서 **Pi 원본의 연구 의도(source-grounded, cites every claim, 4-agent pipeline, provenance audit, BLOCKED 처리)를 100% 보존**하면서, Daniel 볼트 규약(10_Raw/07_Scholar + 3대 callout + frontmatter 표준 + qmd 인덱싱)과 통합. GPU·Docker 전용 스킬만 제외.
+**결론**: 연구·강의·블로그·세특 활용 맥락에서 **Pi 원본의 연구 의도(source-grounded, cites every claim, 4-agent pipeline, provenance audit, BLOCKED 처리)를 보존**하면서, 범용 agent kit으로 분리했다. Daniel vault profile은 선택적으로 `10_Raw/07_Scholar` + 3대 callout + frontmatter 표준 + qmd 인덱싱을 얹는다. GPU·Docker 전용 스킬만 제외.
 
 ---
 
 ## 원본 상대 경로 → CC 경로 매핑 (종합)
 
-| 원본 경로 | CC 경로 |
+| 원본 경로 | Daniel vault profile 경로 |
 |---|---|
 | `outputs/<slug>/.plans/<slug>.md` | `10_Raw/07_Scholar/.plans/{YYYY-MM-DD}-{slug}.md` |
 | `outputs/<slug>/.drafts/<slug>-draft.md` | `10_Raw/07_Scholar/.drafts/{YYYY-MM-DD}-{slug}-draft.md` |
@@ -112,9 +112,9 @@
 | `papers/<slug>.md` | `10_Raw/07_Scholar/{YYYY-MM-DD}-{slug}.md` (`source_type: paper_writing`) |
 | `outputs/<slug>.provenance.md` | `10_Raw/07_Scholar/{YYYY-MM-DD}-{slug}.provenance.md` |
 | `outputs/.notes/<slug>-*.txt` (summarize RLM) | `10_Raw/07_Scholar/.notes/<slug>-*.txt` |
-| `notes/session-logs/*` | `30_Claude/01_Sessions/session-{date}-{slug}.md` (Daniel 관행) |
+| `notes/session-logs/*` | `30_Claude/01_Sessions/session-{date}-{slug}.md` (Daniel vault profile) |
 | `CHANGELOG.md` (lab notebook) | `30_Claude/00_Meta/log.md` + autoresearch/replicate run 내부 CHANGELOG |
-| `.feynman/agents/*.md` | `~/.claude/agents/feynman-*.md` (CC custom agent) |
+| `.feynman/agents/*.md` | `~/.claude/agents/feynman-*.md` (Claude Code custom agent) |
 | `outputs/fig*.png` (Pi CLI 산출) | `bin/feynman-to-vault.sh`로 `10_Raw/07_Scholar/{date}-{slug}-fig<N>-<name>.png` 재기입 |
 
 `seteuk` wrapper 경유 시: `10_Raw/07_Scholar/` → `40_Study/{student}/knowledge_bases/{과목}/{단원}/{sub-skill}/`.

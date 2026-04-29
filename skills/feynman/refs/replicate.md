@@ -1,6 +1,6 @@
 ---
 name: replicate
-description: "논문·claim·benchmark의 재현(replication) 워크플로우 — 재현 계획 수립, 환경 선택, 실행, 결과 기록. Pi 원본(prompts/replicate.md) 이식. Plan-only 모드는 CC 내부 완결, Modal/RunPod는 cli-handoff 경유."
+description: "논문·claim·benchmark의 재현(replication) 워크플로우 — 재현 계획 수립, 환경 선택, 실행, 결과 기록. Pi 원본(prompts/replicate.md) 이식. Plan-only 모드는 agent 내부 완결, Modal/RunPod는 cli-handoff 경유."
 args: "<paper>"
 section: Research Workflows
 ---
@@ -48,16 +48,16 @@ section: Research Workflows
 
 실행 전 사용자에게 **어디서** 돌릴지 확인 (기본값 금지 — 돈·시간·오염 위험):
 
-| 환경 | 설명 | CC 지원 |
+| 환경 | 설명 | Agent kit 지원 |
 |---|---|---|
-| **Local** | 현재 working directory에서 실행 | ✅ CC 내부 |
-| **Virtual environment** | venv/conda 격리 환경 | ✅ CC 내부 (bash) |
-| **Docker** | Docker container 격리 | ✅ CC 내부 (bash, Docker 설치 시) |
+| **Local** | 현재 working directory에서 실행 | ✅ agent 내부 |
+| **Virtual environment** | venv/conda 격리 환경 | ✅ agent 내부 (bash) |
+| **Docker** | Docker container 격리 | ✅ agent 내부 (bash, Docker 설치 시) |
 | **Modal** | Modal 서버리스 GPU. `modal run <script.py>`. 버스트 GPU 적합. `modal setup` 필요. | 🟠 **cli-handoff 경유** — `refs/cli-handoff.md` 참조 |
 | **RunPod** | RunPod GPU pod + SSH. 장시간 실험·persistent storage 적합. `runpodctl` + `RUNPOD_API_KEY` 필요. | 🟠 **cli-handoff 경유** |
-| **Plan only** | 계획만, 실행 없음 | ✅ CC 내부 — **기본 추천** |
+| **Plan only** | 계획만, 실행 없음 | ✅ agent 내부 — **기본 추천** |
 
-**CC의 자족성**: Plan-only / Local / venv / Docker는 feynman 스킬 내부에서 완결. Modal/RunPod는 Pi CLI가 더 잘 다룸 → `cli-handoff.md` 경로로 위임.
+**Agent kit 자족성**: Plan-only / Local / venv / Docker는 feynman 스킬 내부에서 완결. Modal/RunPod는 Pi CLI가 더 잘 다룸 → `cli-handoff.md` 경로로 위임.
 
 사용자 명시 확인 전 `pip install`·training·experiment 실행 **금지**.
 

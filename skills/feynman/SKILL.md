@@ -1,6 +1,6 @@
 ---
 name: feynman
-description: Academic research workflow wrapper — literature review, peer review, paper writing, source comparison, code audit, deep research, ELI5, alphaXiv paper search. Port of getcompanion-ai/feynman (feynman.is) for agentic coding tools and optional vault handoff. Use for paper-based research, evidence gathering, academic writing, lecture prep.
+description: Use when doing paper-based research, literature review, peer review, paper writing, source comparison, paper/code audit, deep research, ELI5, alphaXiv search, or Feynman CLI handoff.
 compatibility: Works as an Agent Skill for Claude Code and as referenced workflow content for Codex, Antigravity, Cursor, and other agents that read AGENTS.md-style instructions. CLI handoff requires Feynman CLI.
 user-invocable: true
 triggers:
@@ -35,9 +35,9 @@ triggers:
 
 Claude Code가 아닌 환경에서는 `/feynman ...` slash command가 없을 수 있다. 그 경우에도 같은 workflow 이름을 자연어로 요청하고, 에이전트는 아래 표의 `refs/<name>.md` 파일을 읽어 실행한다.
 
-## 서브스킬 (12개)
+## 워크플로우 refs (15개)
 
-refs/에 원본 `prompts/*.md` + `skills/*/SKILL.md` 본문이 이식되어 있다. 에이전트가 요청 맥락에 따라 적절한 서브스킬의 `refs/<name>.md`를 읽은 뒤 해석해서 실행한다.
+`refs/`에 원본 `prompts/*.md` + `skills/*/SKILL.md` 본문과 adapter 고유 handoff 패턴이 이식되어 있다. 에이전트가 요청 맥락에 따라 적절한 `refs/<name>.md` 파일을 읽은 뒤 해석해서 실행한다.
 
 | 서브스킬 | 호출 | 원본 대응 | Pi CLI 서브커맨드 |
 |---|---|---|---|
@@ -53,9 +53,9 @@ refs/에 원본 `prompts/*.md` + `skills/*/SKILL.md` 본문이 이식되어 있�
 | `replicate` | `/feynman replicate <paper>` | `prompts/replicate.md` | `feynman replicate <paper>` |
 | `autoresearch` | `/feynman autoresearch <idea>` | `prompts/autoresearch.md` | `feynman autoresearch <idea>` |
 | `watch` | `/feynman watch <topic>` | `prompts/watch.md` | `feynman watch <topic>` |
-| `jobs` | `/feynman jobs` | `prompts/jobs.md` | (상태 조회, CC 내부) |
+| `jobs` | `/feynman jobs` | `prompts/jobs.md` | (상태 조회, agent 세션 내부) |
 | **`visualization`** | (ref만 — 다른 서브스킬에서 참조) | `.feynman/agents/writer.md` Visuals | (feynman 내부 자족) |
-| **`cli-handoff`** | `/feynman cli-handoff <subcmd>` | — (CC 고유) | **Pi CLI subprocess 호출 + 볼트 이관 통합** |
+| **`cli-handoff`** | `/feynman cli-handoff <subcmd>` | — (adapter 고유) | **Pi CLI subprocess 호출 + 볼트 이관 통합** |
 
 **규모 판단 원칙**: 짧은 리뷰·검색·이관은 **서브스킬 + lead 직접 + `feynman-*` custom agent**. 대규모(arXiv 100편+, 50KB+, 장시간, 멀티모델 체인)는 **`cli-handoff` 경유로 Pi CLI 호출** 후 `bin/feynman-to-vault.sh`로 산출물 이관.
 
@@ -91,6 +91,8 @@ Pi 원본 `.feynman/agents/{researcher,writer,verifier,reviewer}.md` 본문 그�
 
 ## Optional Vault Storage Convention
 
+이 저장 규약은 Daniel vault profile이다. 범용 사용자는 `FEYNMAN_VAULT_DIR` 또는 자기 프로젝트의 research output root로 치환해서 쓰면 된다.
+
 ### (A) `/feynman` 직접 호출 → `10_Raw/07_Scholar/`
 ```
 .plans/{YYYY-MM-DD}-{slug}.md
@@ -111,7 +113,7 @@ lowercase, hyphens, no filler, ≤ 5 words.
 ```yaml
 title / source_type / source_url / author / created / confidence / last_reinforced / tags
 ```
-본문 필수 callout: `수집 이유` / `내 관점` / `한 줄 통찰` (Daniel 관행).
+본문 필수 callout: `수집 이유` / `내 관점` / `한 줄 통찰` (Daniel vault profile).
 
 ### 저장 후, `qmd`를 쓰는 환경이면
 ```bash
@@ -154,7 +156,7 @@ API 키 (`~/.env`): EXA_API_KEY / NAVER_CLIENT_ID+SECRET / FIRECRAWL_API_KEY / a
 
 ## 제외된 서브스킬
 
-Pi 원본 skills 19개 중 **14개를 refs/에 이식 완료** (feynman 네임스페이스 자족). 나머지 5개(modal-compute, runpod-compute, docker, preview, contributing)는 외부 인프라·Pi 전용이라 `SKIPPED.md`에서 제외 분류. 대규모 연산 필요 시 `cli-handoff.md` 경유로 Pi CLI 직접 호출.
+Pi 원본 skills 19개 중 외부 인프라 5개를 제외하고, 공개 research workflow와 adapter 고유 handoff를 합쳐 **15개 refs/** 로 제공한다. 제외 항목(modal-compute, runpod-compute, docker, preview, contributing)은 외부 인프라·Pi 전용이라 `SKIPPED.md`에서 분류했다. 대규모 연산 필요 시 `cli-handoff.md` 경유로 Pi CLI 직접 호출.
 
 ## 활용 맥락
 

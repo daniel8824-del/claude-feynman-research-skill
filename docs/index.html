@@ -1,21 +1,21 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Feynman Agent Skill Kit — Daniel</title>
-  <meta name="description" content="Feynman CLI 설치, ChatGPT/Codex OAuth 연결, Codex · Antigravity · Claude Code · Cursor용 범용 Feynman Research Skill Kit." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <meta name="description" content="Feynman CLI 설치, ChatGPT/Codex OAuth 연결, Codex · Antigravity · Claude Code · Cursor용 범용 Feynman Research Skill Kit.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
       --bg: #f5f0e8;
       --ink: #0a0a0a;
       --rule: #0a0a0a;
-      --accent: #d63838;
+      --accent: #a82020;
       --hi: #ffeb00;
       --muted: #555;
       --paper: #fffaf0;
@@ -40,9 +40,32 @@
       gap: 16px;
     }
     .brand { font-family: 'Silkscreen', monospace; font-weight: 700; font-size: 21px; letter-spacing: 0.05em; }
-    .nav { font-size: 12px; text-transform: uppercase; letter-spacing: 0.13em; }
-    .nav a { color: var(--ink); text-decoration: none; margin-left: 16px; border-bottom: 2px solid transparent; }
+    .nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px 14px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      min-width: 28px;
+      justify-content: center;
+      padding: 0 2px;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+    }
     .nav a:hover { border-bottom-color: var(--accent); }
+    .nav a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      background: var(--hi);
+      color: var(--ink);
+    }
     main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
     .hero {
       border: 4px solid var(--rule);
@@ -56,10 +79,9 @@
       line-height: 1;
       margin: 0 0 16px;
       letter-spacing: 0.02em;
-      text-transform: uppercase;
     }
     .lede { font-size: 17px; max-width: 760px; margin: 0 0 12px; }
-    .meta { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.18em; }
+    .meta { font-size: 12px; color: var(--muted); }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -67,8 +89,7 @@
       background: var(--hi);
       font-weight: 700;
       font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       margin-bottom: 14px;
     }
     h2.section {
@@ -77,8 +98,7 @@
       margin: 48px 0 12px;
       padding-bottom: 6px;
       border-bottom: 3px solid var(--rule);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
     h3 { font-size: 16px; margin: 28px 0 8px; }
     a { color: var(--accent); }
@@ -91,10 +111,10 @@
     }
     .card { border: 3px solid var(--rule); padding: 16px; background: var(--paper); }
     .card h3, .card h4 { margin-top: 0; }
-    .card h4 { margin-bottom: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; }
+    .card .card-kicker { margin-bottom: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
     .card p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
     .note { border: 3px solid var(--rule); background: var(--soft); padding: 14px 16px; margin: 16px 0; }
-    .pill { display: inline-block; padding: 2px 8px; border: 1.5px solid var(--rule); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; background: var(--bg); }
+    .pill { display: inline-block; padding: 2px 8px; border: 1.5px solid var(--rule); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: var(--bg); }
     .pill.hot { background: var(--hi); }
     pre {
       background: var(--ink);
@@ -126,7 +146,8 @@
     }
     @media (max-width: 720px) {
       header.masthead { flex-direction: column; align-items: flex-start; }
-      .nav a { margin: 0 12px 0 0; }
+      .nav { gap: 4px 12px; }
+      .nav a { min-height: 40px; }
       .hero { padding: 22px; }
       table, thead, tbody, tr, th, td { display: block; width: 100%; }
       thead { display: none; }
@@ -154,7 +175,7 @@
   <main>
     <section class="hero">
       <span class="badge">Feynman CLI + Portable Agent Skill</span>
-      <h1>Research.<br/>Citations.<br/>No Fake Sources.</h1>
+      <h1>Research.<br>Citations.<br>No Fake Sources.</h1>
       <p class="lede">공식 Feynman CLI 설치와 ChatGPT/Codex OAuth 연결을 한 번에 정리하고, Codex · Antigravity · Claude Code · Cursor에서 같은 research workflow를 쓰도록 만든 범용 Agent Skill Kit.</p>
       <p class="meta">Source-grounded research · 15 workflow refs · 4 role agents · AGENTS/CLAUDE/GEMINI/Cursor adapters</p>
     </section>
@@ -261,22 +282,22 @@ cp AGENTS.md /path/to/project/</pre>
       <h2 class="section">5. Four-Agent Pipeline</h2>
       <div class="grid">
         <div class="card">
-          <h4>feynman-researcher</h4>
+          <h3 class="card-kicker">feynman-researcher</h3>
           <p>논문, 웹, repo, docs에서 URL-grounded evidence 수집.</p>
           <span class="pill hot">Evidence</span>
         </div>
         <div class="card">
-          <h4>feynman-writer</h4>
+          <h3 class="card-kicker">feynman-writer</h3>
           <p>research notes를 초안으로 변환. citation은 붙이지 않음.</p>
           <span class="pill">Draft</span>
         </div>
         <div class="card">
-          <h4>feynman-verifier</h4>
+          <h3 class="card-kicker">feynman-verifier</h3>
           <p>inline citation, URL verification, Sources, provenance audit.</p>
           <span class="pill hot">Gate</span>
         </div>
         <div class="card">
-          <h4>feynman-reviewer</h4>
+          <h3 class="card-kicker">feynman-reviewer</h3>
           <p>FATAL / MAJOR / MINOR 관점의 skeptical peer review.</p>
           <span class="pill">Review</span>
         </div>
@@ -294,10 +315,10 @@ cp AGENTS.md /path/to/project/</pre>
     <section>
       <h2 class="section">Integrity Rules</h2>
       <div class="grid">
-        <div class="card"><h4>URL or it didn't happen</h4><p>직접 접근 가능한 URL 없이는 근거로 채택하지 않습니다.</p></div>
-        <div class="card"><h4>Never fabricate sources</h4><p>존재 미확인 논문, repo, 도구, benchmark를 만들지 않습니다.</p></div>
-        <div class="card"><h4>No fake certainty</h4><p>검증하지 않은 것을 verified/confirmed/reproduced라고 쓰지 않습니다.</p></div>
-        <div class="card"><h4>Result provenance</h4><p>수치, 표, 그림, benchmark는 source 또는 artifact path와 매핑합니다.</p></div>
+        <div class="card"><h3 class="card-kicker">URL or it didn't happen</h3><p>직접 접근 가능한 URL 없이는 근거로 채택하지 않습니다.</p></div>
+        <div class="card"><h3 class="card-kicker">Never fabricate sources</h3><p>존재 미확인 논문, repo, 도구, benchmark를 만들지 않습니다.</p></div>
+        <div class="card"><h3 class="card-kicker">No fake certainty</h3><p>검증하지 않은 것을 verified/confirmed/reproduced라고 쓰지 않습니다.</p></div>
+        <div class="card"><h3 class="card-kicker">Result provenance</h3><p>수치, 표, 그림, benchmark는 source 또는 artifact path와 매핑합니다.</p></div>
       </div>
     </section>
   </main>

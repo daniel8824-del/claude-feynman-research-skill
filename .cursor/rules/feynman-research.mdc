@@ -1,6 +1,6 @@
 ---
 description: Use for academic research, paper review, source-grounded summaries, Feynman CLI handoff, citation verification, paper/code audits, and alphaXiv-style research.
-globs:
+globs: "**/*"
 alwaysApply: false
 ---
 
