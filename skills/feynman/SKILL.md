@@ -1,6 +1,7 @@
 ---
 name: feynman
-description: Academic research workflow wrapper — literature review, peer review, paper writing, source comparison, code audit, deep research, ELI5, alphaXiv paper search. Port of getcompanion-ai/feynman (feynman.is) for Claude Code + Obsidian vault. Use for paper-based research, evidence gathering, academic writing, lecture prep.
+description: Academic research workflow wrapper — literature review, peer review, paper writing, source comparison, code audit, deep research, ELI5, alphaXiv paper search. Port of getcompanion-ai/feynman (feynman.is) for agentic coding tools and optional vault handoff. Use for paper-based research, evidence gathering, academic writing, lecture prep.
+compatibility: Works as an Agent Skill for Claude Code and as referenced workflow content for Codex, Antigravity, Cursor, and other agents that read AGENTS.md-style instructions. CLI handoff requires Feynman CLI.
 user-invocable: true
 triggers:
   force:
@@ -21,9 +22,22 @@ triggers:
 
 원본 `getcompanion-ai/feynman` (feynman.is, MIT License) 포팅. 본질은 *"Every output is source-grounded — claims link to papers, docs, or repos with direct URLs."*
 
+## 범용 에이전트 사용
+
+이 스킬은 Claude Code 전용 지침이 아니라 Agent Skills 구조의 본문을 기준으로 만든 범용 research playbook이다.
+
+| 환경 | 진입점 |
+|---|---|
+| Claude Code | `~/.claude/skills/feynman/SKILL.md` 또는 `.claude/skills/feynman/SKILL.md` |
+| Codex | repo root `AGENTS.md`에서 이 파일을 읽도록 지시 |
+| Antigravity | repo root `AGENTS.md` + `GEMINI.md`에서 이 파일을 읽도록 지시 |
+| Cursor | `.cursor/rules/feynman-research.mdc`에서 이 파일을 읽도록 지시 |
+
+Claude Code가 아닌 환경에서는 `/feynman ...` slash command가 없을 수 있다. 그 경우에도 같은 workflow 이름을 자연어로 요청하고, 에이전트는 아래 표의 `refs/<name>.md` 파일을 읽어 실행한다.
+
 ## 서브스킬 (12개)
 
-refs/에 원본 `prompts/*.md` + `skills/*/SKILL.md` 본문이 이식되어 있다. Claude가 요청 맥락에 따라 적절한 서브스킬의 `refs/<name>.md`를 Read한 뒤 해석해서 실행한다.
+refs/에 원본 `prompts/*.md` + `skills/*/SKILL.md` 본문이 이식되어 있다. 에이전트가 요청 맥락에 따라 적절한 서브스킬의 `refs/<name>.md`를 읽은 뒤 해석해서 실행한다.
 
 | 서브스킬 | 호출 | 원본 대응 | Pi CLI 서브커맨드 |
 |---|---|---|---|
@@ -47,7 +61,7 @@ refs/에 원본 `prompts/*.md` + `skills/*/SKILL.md` 본문이 이식되어 있�
 
 ## 4-에이전트 (Pi 원본 그대로 이식)
 
-`~/.claude/agents/` 아래 CC custom agent로 등록되어 Task 도구로 호출 가능:
+Claude Code에서는 `~/.claude/agents/` 아래 custom agent로 등록되어 Task 도구로 호출 가능하다. Codex, Antigravity, Cursor에서는 같은 역할을 병렬 작업 지시나 세션 분리로 흉내 낸다.
 
 | 에이전트 | 역할 | 호출 |
 |---|---|---|
@@ -75,7 +89,7 @@ Pi 원본 `.feynman/agents/{researcher,writer,verifier,reviewer}.md` 본문 그�
 11. **Canonical 아티팩트 1개 원칙.** 사용자 명시 요청 없는 한 워크플로우별 **한 개**의 durable Markdown 산출물만 생성. 중간 파일은 `.plans/` · `.drafts/` · `.notes/` 에 격리.
 12. **One issue found ≠ done searching.** verification pass에서 문제 하나 발견 후에도 계속 검사. branch 전체가 blocked인 경우에만 중단.
 
-## Daniel 볼트 저장 경로
+## Optional Vault Storage Convention
 
 ### (A) `/feynman` 직접 호출 → `10_Raw/07_Scholar/`
 ```
@@ -99,14 +113,14 @@ title / source_type / source_url / author / created / confidence / last_reinforc
 ```
 본문 필수 callout: `수집 이유` / `내 관점` / `한 줄 통찰` (Daniel 관행).
 
-### 저장 후
+### 저장 후, `qmd`를 쓰는 환경이면
 ```bash
 qmd update && qmd embed
 ```
 
 ## 에이전트 호출
 
-필요 시 Claude가 상황 봐서 호출. 전면 강제 아님. **모든 에이전트는 Pi 원본 프롬프트 그대로 이식된 feynman-* custom agents**:
+필요 시 lead agent가 상황을 보고 역할 분리를 선택한다. 전면 강제 아님. **네 역할은 Pi 원본 프롬프트 그대로 이식된 feynman-* custom agents**:
 - 외부 대량 수집 → `feynman-researcher`
 - 독립 peer-review → `feynman-reviewer`
 - 장편 집필 context 포화 → `feynman-writer`
@@ -119,7 +133,7 @@ qmd update && qmd embed
 curl -fsSL https://feynman.is/install | bash
 # 또는 npm install -g @companion-ai/feynman
 
-# CC 세션 내에서 직접 호출:
+# agent 세션 내에서 직접 호출:
 feynman lit "<topic>"          # bash 도구로 실행
 feynman deepresearch "<topic>"
 feynman draft "<topic>"

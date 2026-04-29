@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Claude Feynman Research Skill — Daniel</title>
-  <meta name="description" content="Feynman CLI 설치, ChatGPT/Codex OAuth 연결, Claude Code용 Feynman Research Skill 패키지." />
+  <title>Feynman Agent Skill Kit — Daniel</title>
+  <meta name="description" content="Feynman CLI 설치, ChatGPT/Codex OAuth 연결, Codex · Antigravity · Claude Code · Cursor용 범용 Feynman Research Skill Kit." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -100,14 +100,18 @@
       background: var(--ink);
       color: var(--bg);
       padding: 12px;
-      overflow-x: auto;
+      overflow-x: visible;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
       border: 3px solid var(--rule);
       font-size: 12.5px;
       line-height: 1.55;
     }
     code, kbd { background: var(--ink); color: var(--bg); padding: 1px 4px; font-size: 12px; }
-    table { width: 100%; border-collapse: collapse; background: var(--paper); border: 3px solid var(--rule); margin: 16px 0; font-size: 13px; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--paper); border: 3px solid var(--rule); margin: 16px 0; font-size: 13px; }
     th, td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th, td { overflow-wrap: anywhere; word-break: keep-all; }
     th { background: var(--ink); color: var(--bg); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
     footer.foot {
       border-top: 4px solid var(--rule);
@@ -124,16 +128,23 @@
       header.masthead { flex-direction: column; align-items: flex-start; }
       .nav a { margin: 0 12px 0 0; }
       .hero { padding: 22px; }
+      table, thead, tbody, tr, th, td { display: block; width: 100%; }
+      thead { display: none; }
+      tr { border-bottom: 3px solid var(--rule); }
+      tr:last-child { border-bottom: 0; }
+      td { border: 0; border-top: 1px solid var(--rule); }
+      td:first-child { border-top: 0; font-weight: 700; }
     }
   </style>
 </head>
 <body>
   <header class="masthead">
-    <div class="brand">FEYNMAN_RESEARCH_SKILL</div>
+    <div class="brand">FEYNMAN_AGENT_SKILL</div>
     <nav class="nav">
       <a href="#cli">CLI</a>
       <a href="#oauth">OAuth</a>
-      <a href="#skill">Skill</a>
+      <a href="#universal">Universal</a>
+      <a href="#subskills">Subskills</a>
       <a href="#agents">Agents</a>
       <a href="#handoff">Handoff</a>
       <a href="https://github.com/daniel8824-del/claude-feynman-research-skill">GitHub</a>
@@ -142,10 +153,10 @@
 
   <main>
     <section class="hero">
-      <span class="badge">Feynman CLI + Claude Code Skill</span>
+      <span class="badge">Feynman CLI + Portable Agent Skill</span>
       <h1>Research.<br/>Citations.<br/>No Fake Sources.</h1>
-      <p class="lede">공식 Feynman CLI 설치와 ChatGPT/Codex OAuth 연결을 한 번에 정리하고, Claude Code에서 쓰는 Daniel의 Feynman Research Skill 패키지까지 묶은 공개용 카탈로그.</p>
-      <p class="meta">Source-grounded research · 14 refs · 4 custom agents · optional vault handoff</p>
+      <p class="lede">공식 Feynman CLI 설치와 ChatGPT/Codex OAuth 연결을 한 번에 정리하고, Codex · Antigravity · Claude Code · Cursor에서 같은 research workflow를 쓰도록 만든 범용 Agent Skill Kit.</p>
+      <p class="meta">Source-grounded research · 15 workflow refs · 4 role agents · AGENTS/CLAUDE/GEMINI/Cursor adapters</p>
     </section>
 
     <section id="cli">
@@ -187,26 +198,67 @@ feynman status</pre>
       </div>
     </section>
 
-    <section id="skill">
-      <h2 class="section">3. Claude Code Skill Package</h2>
-      <p>Feynman의 research-first 원칙을 Claude Code 스킬로 포팅한 패키지입니다. 짧은 작업은 Claude Code 안에서 실행하고, 긴 deep research는 Pi CLI로 넘긴 뒤 산출물을 다시 가져옵니다.</p>
-      <pre>mkdir -p ~/.claude/skills ~/.claude/agents
+    <section id="universal">
+      <h2 class="section">3. Universal Agent Adapters</h2>
+      <p>핵심 workflow는 <code>skills/feynman/SKILL.md</code> 한 곳에 두고, 각 도구가 읽는 얇은 어댑터만 추가합니다.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Codex</h3>
+          <p><code>AGENTS.md</code>가 Codex의 project instruction entrypoint입니다.</p>
+          <pre>cp AGENTS.md /path/to/project/
+cp -R skills/feynman /path/to/project/skills/</pre>
+        </div>
+        <div class="card">
+          <h3>Antigravity</h3>
+          <p><code>AGENTS.md</code>를 공통 규칙으로 두고 <code>GEMINI.md</code>에 Antigravity-specific reminder를 둡니다.</p>
+          <pre>cp AGENTS.md GEMINI.md /path/to/project/
+cp -R skills/feynman /path/to/project/skills/</pre>
+        </div>
+        <div class="card">
+          <h3>Claude Code</h3>
+          <p>개인 또는 프로젝트 skill 경로에 그대로 복사합니다. custom agents는 선택 사항입니다.</p>
+          <pre>mkdir -p ~/.claude/skills ~/.claude/agents
 cp -R skills/feynman ~/.claude/skills/
 cp agents/feynman-*.md ~/.claude/agents/</pre>
+        </div>
+        <div class="card">
+          <h3>Cursor</h3>
+          <p><code>.cursor/rules</code>에 project rule을 두고 <code>AGENTS.md</code>를 fallback으로 유지합니다.</p>
+          <pre>mkdir -p /path/to/project/.cursor/rules
+cp .cursor/rules/feynman-research.mdc /path/to/project/.cursor/rules/
+cp AGENTS.md /path/to/project/</pre>
+        </div>
+      </div>
+      <div class="note">한 번에 다른 프로젝트로 옮기는 전체 명령은 <a href="universal-agent-setup.md">Universal Agent Setup</a>에 정리했습니다.</div>
+    </section>
+
+    <section id="subskills">
+      <h2 class="section">4. Feynman Subskill Catalog</h2>
+      <p>4개 role agent는 실행 역할이고, 실제 workflow는 아래 subskill/ref 파일들이 담당합니다.</p>
       <table>
-        <thead><tr><th>Workflow</th><th>Command</th><th>Feynman CLI 대응</th></tr></thead>
+        <thead><tr><th>Subskill</th><th>Use when</th><th>Command</th><th>CLI</th></tr></thead>
         <tbody>
-          <tr><td>Literature review</td><td><code>/feynman literature-review &lt;topic&gt;</code></td><td><code>feynman lit</code></td></tr>
-          <tr><td>Deep research</td><td><code>/feynman deep-research &lt;topic&gt;</code></td><td><code>feynman deepresearch</code></td></tr>
-          <tr><td>Paper draft</td><td><code>/feynman paper-writing &lt;topic&gt;</code></td><td><code>feynman draft</code></td></tr>
-          <tr><td>Peer review</td><td><code>/feynman peer-review &lt;artifact&gt;</code></td><td><code>feynman review</code></td></tr>
-          <tr><td>CLI handoff</td><td><code>/feynman cli-handoff &lt;subcmd&gt;</code></td><td>Pi subprocess + vault copy</td></tr>
+          <tr><td><code>literature-review</code></td><td>논문·문서·repo 기반 문헌 검토와 URL-grounded overview.</td><td><code>/feynman literature-review &lt;topic&gt;</code></td><td><code>feynman lit</code></td></tr>
+          <tr><td><code>deep-research</code></td><td>다수 논문/웹/문서에 걸친 장시간 심층 리서치.</td><td><code>/feynman deep-research &lt;topic&gt;</code></td><td><code>feynman deepresearch</code></td></tr>
+          <tr><td><code>paper-writing</code></td><td>검증된 research notes를 논문·리포트·긴 초안으로 변환.</td><td><code>/feynman paper-writing &lt;topic&gt;</code></td><td><code>feynman draft</code></td></tr>
+          <tr><td><code>peer-review</code></td><td>산출물을 FATAL / MAJOR / MINOR 기준으로 비판 검토.</td><td><code>/feynman peer-review &lt;artifact&gt;</code></td><td><code>feynman review</code></td></tr>
+          <tr><td><code>source-comparison</code></td><td>여러 출처의 주장·방법·결과를 비교하고 충돌 지점 정리.</td><td><code>/feynman source-comparison &lt;sources&gt;</code></td><td><code>feynman compare</code></td></tr>
+          <tr><td><code>paper-code-audit</code></td><td>논문과 repo/benchmark 구현의 일치 여부를 감사.</td><td><code>/feynman paper-code-audit &lt;paper+repo&gt;</code></td><td><code>feynman audit</code></td></tr>
+          <tr><td><code>alpha-research</code></td><td>alphaXiv식 논문 토론·관련 연구 탐색.</td><td><code>/feynman alpha-research &lt;query&gt;</code></td><td><code>alpha</code></td></tr>
+          <tr><td><code>summarize</code></td><td>단일 논문, URL, markdown, source bundle 요약.</td><td><code>/feynman summarize &lt;source&gt;</code></td><td><code>feynman summarize</code></td></tr>
+          <tr><td><code>replicate</code></td><td>논문/실험의 재현 계획과 필요한 artifact 정리.</td><td><code>/feynman replicate &lt;paper&gt;</code></td><td><code>feynman replicate</code></td></tr>
+          <tr><td><code>autoresearch</code></td><td>아이디어에서 가설, source sweep, 다음 실험까지 반복.</td><td><code>/feynman autoresearch &lt;idea&gt;</code></td><td><code>feynman autoresearch</code></td></tr>
+          <tr><td><code>watch</code></td><td>주제 감시 쿼리와 반복 리서치 루틴 생성.</td><td><code>/feynman watch &lt;topic&gt;</code></td><td><code>feynman watch</code></td></tr>
+          <tr><td><code>jobs</code></td><td>진행/완료된 research output과 blocked state 점검.</td><td><code>/feynman jobs</code></td><td>status review</td></tr>
+          <tr><td><code>eli5</code></td><td>복잡한 개념을 쉬운 설명으로 바꾸되 caveat 유지.</td><td><code>/feynman eli5 &lt;concept&gt;</code></td><td>inline</td></tr>
+          <tr><td><code>visualization</code></td><td>표·그림·다이어그램을 provenance와 함께 설계.</td><td>other workflows reference it</td><td>internal</td></tr>
+          <tr><td><code>cli-handoff</code></td><td>대형 작업을 Pi/Feynman CLI로 넘기고 산출물을 회수.</td><td><code>/feynman cli-handoff &lt;subcmd&gt;</code></td><td>subprocess</td></tr>
         </tbody>
       </table>
     </section>
 
     <section id="agents">
-      <h2 class="section">4. Four-Agent Pipeline</h2>
+      <h2 class="section">5. Four-Agent Pipeline</h2>
       <div class="grid">
         <div class="card">
           <h4>feynman-researcher</h4>
@@ -232,11 +284,11 @@ cp agents/feynman-*.md ~/.claude/agents/</pre>
     </section>
 
     <section id="handoff">
-      <h2 class="section">5. Optional Vault Handoff</h2>
+      <h2 class="section">6. Optional Vault Handoff</h2>
       <p><code>feynman-to-vault.sh</code>는 Feynman CLI 산출물과 figures를 로컬 vault 폴더로 복사하고 이미지 링크를 재기입합니다.</p>
       <pre>export FEYNMAN_VAULT_DIR="/path/to/your/vault/10_Raw/07_Scholar"
 ~/.claude/skills/feynman/bin/feynman-to-vault.sh &lt;md_path&gt; &lt;slug&gt;</pre>
-      <div class="note">스크립트는 기계적 복사만 담당합니다. Claude가 이후 frontmatter, callout, provenance sidecar를 붙이는 구조입니다.</div>
+      <div class="note">스크립트는 기계적 복사만 담당합니다. 이후 활성 에이전트가 frontmatter, callout, provenance sidecar를 붙이는 구조입니다.</div>
     </section>
 
     <section>

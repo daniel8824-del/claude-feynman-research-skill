@@ -1,0 +1,31 @@
+---
+description: Use for academic research, paper review, source-grounded summaries, Feynman CLI handoff, citation verification, paper/code audits, and alphaXiv-style research.
+globs:
+alwaysApply: false
+---
+
+# Feynman Research Workflow
+
+Read `AGENTS.md` first, then load `skills/feynman/SKILL.md` and the relevant `skills/feynman/refs/*.md` file.
+
+Use this rule when the user asks for:
+
+- literature review, deep research, paper writing, peer review, or source comparison
+- citation verification or provenance checks
+- paper/code audit, reproduction planning, or benchmark analysis
+- Feynman CLI setup, OAuth login, model selection, or CLI handoff
+
+Follow the Feynman integrity rules:
+
+- every factual claim needs a directly accessible URL, artifact, or command output
+- never invent papers, repos, citations, benchmark numbers, or command results
+- label blocked, inferred, and unverified material explicitly
+- run a verification pass before final claims
+
+For large jobs, prefer Feynman CLI handoff:
+
+```bash
+feynman lit "<topic>"
+feynman deepresearch "<topic>"
+feynman draft "<topic>"
+```
